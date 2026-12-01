@@ -1,30 +1,28 @@
 import { OdometerText } from '@/src/components/ui/odometer-text';
+import { Text } from '@/src/components/ui/text';
 import { DECISION_IMAGES, DecisionType } from '@/src/constants';
 import { BrandGradient, brandGradientCss, cardShadow, Colors, ForecastColors } from '@/src/constants/colors';
 import { contentColumn } from '@/src/constants/layout';
+import { useCopy } from '@/src/i18n/LanguageContext';
 import type { NormalYearComparison } from '@/src/rcda/baseline';
 import type { OutcomeFavor, RcdaSummary } from '@/src/rcda/summary';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { Text } from '@/src/components/ui/text';
 import Animated, {
   Easing, FadeIn, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DecisionTree, formatPeso } from './decision-tree';
 import { ForecastDonut } from './forecast-donut';
-import { useCopy } from '@/src/i18n/LanguageContext';
+import { ProfitByDecileChart } from './profit-by-decile-chart';
 
 interface Props {
   summary: RcdaSummary;
   baseline?: NormalYearComparison | null;
   decisionType?: string;
-  /** Row at the top of the hero: back button, status pill, etc. */
   heroTop: ReactNode;
-  /** Rendered above the cards, e.g. a save-error banner. */
   banner?: ReactNode;
-  /** Rendered below the cards, e.g. action buttons. */
   footer?: ReactNode;
 }
 
@@ -36,6 +34,36 @@ const MASK_LEFT = 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(255,255,2
 const MASK_TOP = 'linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%)';
 const MASK_BOTTOM = 'linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,1) 100%)';
 const MUTED_COLUMN = `linear-gradient(180deg, ${Colors.barMuted} 0%, ${Colors.divider} 100%)`;
+
+
+function Disclosure({ icon, label, open, onToggle, children }: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Animated.View layout={LinearTransition.duration(220)} style={s.sectionDivided}>
+      <TouchableOpacity
+        style={s.disclosureRow}
+        onPress={onToggle}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+      >
+        <Ionicons name={icon} size={20} color={Colors.accentSoft} />
+        <Text style={s.disclosureText}>{label}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={19} color={Colors.inkFaint} />
+      </TouchableOpacity>
+      {open && (
+        <Animated.View entering={FadeIn.duration(220)} style={s.detailStack}>
+          {children}
+        </Animated.View>
+      )}
+    </Animated.View>
+  );
+}
 
 function ScrollHint({ onPress }: { onPress: () => void }) {
   const { resultCopy: copy } = useCopy();
@@ -209,7 +237,7 @@ export function DecisionResultView({ summary, baseline, decisionType, heroTop, b
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
-  const { optionNames, recommendedOption, bothNegative, scores, outcomeFavors, tree } = summary;
+  const { optionNames, recommendedOption, bothNegative, scores, outcomeFavors, tree, charts } = summary;
   const winner = optionNames[recommendedOption];
   const loser = optionNames[1 - recommendedOption];
   const yearsWhere = (result: string) => outcomeFavors.filter((o) => o.result === result).map((o) => copy.yearNames[o.key]);
@@ -221,6 +249,8 @@ export function DecisionResultView({ summary, baseline, decisionType, heroTop, b
 
   const heroHeight = Math.round((height - insets.top) * HERO_RATIO);
   const photo = decisionType ? DECISION_IMAGES[decisionType as DecisionType] : undefined;
+
+  const [showGraphs, setShowGraphs] = useState(false);
 
   return (
     <ScrollView ref={scrollRef} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -293,45 +323,31 @@ export function DecisionResultView({ summary, baseline, decisionType, heroTop, b
         </View>
 
         {baseline && <NormalYearSection baseline={baseline} optionNames={optionNames} bothNegative={bothNegative} />}
-
-        {!bothNegative && (
-          <View style={[s.section, s.sectionDivided]}>
-            <Text style={s.sectionTitle}>{copy.keepInMindHeading(allWins)}</Text>
-            <Text style={s.keepInMindBody}>
-              {copy.keepInMindBody(yearsWhere('winner'), yearsWhere('loser'), yearsWhere('tie'), winner, loser)}
-            </Text>
-            <View style={s.favorRow}>
-              {outcomeFavors.map((o) => (
-                <View key={o.key} style={s.favorItem}>
-                  <View style={[s.favorIconWrap, FAVOR_STYLE[o.result].wrap]}>
-                    <Ionicons name={FAVOR_STYLE[o.result].icon} size={17} color={FAVOR_STYLE[o.result].color} />
-                  </View>
-                  <Text style={s.favorLabel}>{treeCopy.outcomes[o.key]}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        <Animated.View layout={LinearTransition.duration(220)} style={s.sectionDivided}>
-          <TouchableOpacity
-            style={s.disclosureRow}
-            onPress={() => setShowDetail(v => !v)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: showDetail }}
-          >
-            <Ionicons name="git-branch-outline" size={20} color={Colors.accentSoft} />
-            <Text style={s.disclosureText}>{showDetail ? copy.hideBreakdown : copy.fullBreakdown}</Text>
-            <Ionicons name={showDetail ? 'chevron-up' : 'chevron-down'} size={19} color={Colors.inkFaint} />
-          </TouchableOpacity>
-
-          {showDetail && (
-            <Animated.View entering={FadeIn.duration(220)}>
-              <DecisionTree tree={tree} bare />
-            </Animated.View>
+        <Disclosure
+          icon="bar-chart-outline"
+          label={showGraphs ? copy.hideGraphs : copy.showGraphs}
+          open={showGraphs}
+          onToggle={() => setShowGraphs(v => !v)}
+        >
+          {/* striped graph goes here */}
+          {charts.profitByDecile.length > 0 && (
+            <ProfitByDecileChart
+              points={charts.profitByDecile}
+              optionNames={optionNames}
+              recommendedOption={bothNegative ? null : recommendedOption}
+              showNormal={showNormal}
+            />
           )}
-        </Animated.View>
+        </Disclosure>
+
+        <Disclosure
+          icon="git-branch-outline"
+          label={showDetail ? copy.hideBreakdown : copy.fullBreakdown}
+          open={showDetail}
+          onToggle={() => setShowDetail(v => !v)}
+        >
+          <DecisionTree tree={tree} bare />
+        </Disclosure>
 
         <View style={s.disclaimer} accessibilityRole="text">
           <Ionicons name="information-circle-outline" size={18} color={Colors.inkFaint} />
@@ -422,6 +438,7 @@ const s = StyleSheet.create({
   disclosureRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 18 },
   disclosureText: { flex: 1, fontSize: 15, fontWeight: '700', color: Colors.ink },
 
+  detailStack: { gap: 24, paddingBottom: 8 },
 });
 
 /** Hero-top styles shared by screens that render into `heroTop`. */

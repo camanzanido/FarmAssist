@@ -1,10 +1,13 @@
 import { useAuth } from '@/src/auth/AuthContext';
 import { DecisionResultView, heroTopStyles } from '@/src/components/decision/decision-result-view';
+import { ResultSkeleton } from '@/src/components/skeletons/app-skeletons';
+import { Text } from '@/src/components/ui/text';
 import { Colors } from '@/src/constants/colors';
 import { BUTTON_HEIGHT } from '@/src/constants/layout';
 import { buildOptionClimateFields } from '@/src/database/climateFields';
 import { createDecision, OptionSnapshot } from '@/src/database/repositories/decisions';
 import { getLocationsByUser } from '@/src/database/repositories/locations';
+import { useCopy } from '@/src/i18n/LanguageContext';
 import { compareToNormalYear, NormalYearComparison } from '@/src/rcda/baseline';
 import { cltlgy } from '@/src/rcda/constants';
 import { computeRcda, RcdaInputs } from '@/src/rcda/decisionTree';
@@ -14,13 +17,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Text } from '@/src/components/ui/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ResultSkeleton } from '@/src/components/skeletons/app-skeletons';
-import { useCopy } from '@/src/i18n/LanguageContext';
 
 function computeResult(params: RcdaInputs): { summary: RcdaSummary; baseline: NormalYearComparison } {
-  // Shared pipeline (also used by the decision tree and History detail)
   const computation = computeRcda(params);
 
   if (__DEV__) {
@@ -42,7 +41,6 @@ function computeResult(params: RcdaInputs): { summary: RcdaSummary; baseline: No
       );
     });
     console.log('[RCDA] cltlgyRevised (climate-adjusted percentiles):', getcltlgyRevised(params.climate));
-
     console.log('[RCDA] ---- summary ----');
     console.log('[RCDA] profitWalk point count:', profitWalk.length);
     console.log('[RCDA] LT averages [option0, option1]:', averages[0], averages[1]);

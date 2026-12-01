@@ -1,11 +1,12 @@
+import { cltlgy } from './constants';
 import { buildDecisionTree, DecisionTree, OutcomeKey, RcdaComputation } from './decisionTree';
+import { getcltlgyRevised, getDifference } from './financials';
 
 export const CLIMATE_LABELS = ['V. Dry', 'Dry', 'Average', 'Wet', 'V. Wet'] as const;
 
 // Walk indices (0-based) sampled to represent the 5 scenarios across the 100 percentiles.
 const SAMPLE_INDICES = [9, 29, 49, 69, 89];
 
-// Per forecast third: which option earns more there, counting equal pesos as a tie.
 export interface OutcomeFavor {
   key: OutcomeKey;
   result: 'winner' | 'loser' | 'tie';
@@ -17,6 +18,17 @@ function compareOutcome(winner: number, loser: number): OutcomeFavor['result'] {
   return a === b ? 'tie' : a > b ? 'winner' : 'loser';
 }
 
+export interface DecileDiffPoint {
+  normalX: number;
+  forecastX: number;
+  difference: number;
+}
+
+export interface RcdaCharts {
+  profitByDecile: DecileDiffPoint[];
+}
+
+
 /** Everything the result view displays, derived from one RCDA computation. */
 export interface RcdaSummary {
   optionNames: string[];
@@ -27,6 +39,18 @@ export interface RcdaSummary {
   breakdown: number[][];      // [option][scenario] rounded net return at the sampled percentiles
   outcomeFavors: OutcomeFavor[]; // decision-tree thirds the forecast gives a chance, in dry/average/wet order
   tree: DecisionTree;
+  charts: RcdaCharts;
+}
+
+function buildProfitByDecile(profit: number[][], climate: number[]): DecileDiffPoint[] {
+  const differences = getDifference(profit);
+  const revised = getcltlgyRevised(climate);
+  if (differences.length !== cltlgy.length || revised.length !== cltlgy.length) return [];
+  return differences.map((difference, i) => ({
+    normalX: cltlgy[i],
+    forecastX: revised[i],
+    difference,
+  }));
 }
 
 export function summarizeRcda(
@@ -61,5 +85,6 @@ export function summarizeRcda(
     breakdown,
     outcomeFavors,
     tree,
+    charts: { profitByDecile: buildProfitByDecile(computation.profit, climate) },
   };
 }
