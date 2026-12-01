@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutCha
 import Svg, { Circle, Line } from 'react-native-svg';
 import { formatPeso } from './decision-tree';
 
-const HEIGHT = 125;
+const HEIGHT = 130;
 const Y_AXIS_WIDTH = 56;
 const PAD_X = 10;
 const PAD_Y = 10;

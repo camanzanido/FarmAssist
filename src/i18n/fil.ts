@@ -223,7 +223,7 @@ export const fil: Copy = {
     profitChartTitle: 'Pagkakaiba ng kita ayon sa uri ng panahon',
     profitChartDesc: (opt2: string, opt1: string) =>
       `Bawat tuldok ay kita ng ${opt2} bawas ang kita ng ${opt1} sa isang uri ng panahon, mula pinakatuyo (kaliwa) hanggang pinakabasa (kanan). Sa itaas ng ₱0, mas malaki ang kita ng ${opt2}. Sa ibaba ng ₱0, mas malaki ang kita ng ${opt1}.`,
-    profitChartXAxis: 'Klimatolohiya 1(pinakatuyo) hanggang 100 (pinakamaulan)',
+    profitChartXAxis: 'Klimatolohiya 1% (pinakatuyo) hanggang 100% (pinakamaulan)',
     profitChartYAxis: (opt2: string, opt1: string) => `Pagkakaiba ng kita, ${opt2} − ${opt1} (₱ kada ektarya)`,
     profitChartBetter: (name: string) => `Mas malaki ang kita ng ${name}`,
     profitChartPoint: (pct: number) => `climatology ${pct}%`,

@@ -222,7 +222,7 @@ export const resultCopy = {
   profitChartTitle: 'Profit by Decile Graph',
   profitChartDesc: (opt2: string, opt1: string) =>
     `Each dot is ${opt2}'s profit minus ${opt1}'s in one kind of climate state. Above ₱0, ${opt2} earns more. Below ₱0, ${opt1} earns more.`,
-  profitChartXAxis: 'Climatology 1 (driest) to 100 (wettest)',
+  profitChartXAxis: 'Climatology 1% (driest) to 100% (wettest)',
   profitChartYAxis: (opt2: string, opt1: string) => `Profit difference, ${opt2} − ${opt1} (₱ per hectare)`,
   profitChartBetter: (name: string) => `${name} earns more`,
   profitChartPoint: (pct: number) => `climatology ${pct}%`,
