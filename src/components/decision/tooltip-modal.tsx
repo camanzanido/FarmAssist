@@ -1,6 +1,6 @@
+import { Text } from '@/src/components/ui/text';
 import React, { forwardRef, useImperativeHandle, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/src/components/ui/text';
 
 // These are the dynamic coordinates we will pass when opening the modal
 export interface TooltipConfig {
@@ -43,10 +43,7 @@ const TooltipModal = forwardRef<TooltipModalRef, TooltipModalProps>(
         onRequestClose={() => setVisible(false)}
       >
         <Pressable style={styles.modalOverlay} onPress={() => setVisible(false)}>
-          {/* Apply the dynamic top and right values here */}
           <Pressable style={[styles.tooltipContainer, { top: config.top, right: config.right }]}>
-
-            {/* Apply the dynamic pointer offset here */}
             <View style={[styles.tooltipPointer, { right: config.pointerOffset }]} />
 
             {title && <Text style={styles.title}>{title}</Text>}

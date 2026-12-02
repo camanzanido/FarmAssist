@@ -132,9 +132,9 @@ export default function ResultScreen() {
   };
 
   useEffect(() => {
-    if (paramsError) return; // nothing valid to compute from
+    if (paramsError) return;
 
-    // Run computation (wrap in timeout to let loading state render)
+
     const timer = setTimeout(async () => {
       let computed: RcdaSummary;
       let nextBaseline: NormalYearComparison;

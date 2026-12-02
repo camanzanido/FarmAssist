@@ -1,23 +1,23 @@
-import { useFeedback } from '@/src/components/feedback/FeedbackProvider';
 import StepIndicator from '@/src/components/decision/steps-indicator';
+import { useFeedback } from '@/src/components/feedback/FeedbackProvider';
 import { DropdownField } from '@/src/components/ui/dropdown-field';
+import { PressableScale } from '@/src/components/ui/pressable-scale';
+import { Text, TextInput } from '@/src/components/ui/text';
 import { Colors, inputSurface, inputTextStyle } from '@/src/constants/colors';
 import { BUTTON_HEIGHT, contentColumn } from '@/src/constants/layout';
 import { PH_PROVINCES, PH_PROVINCES_TO_CITIES } from '@/src/constants/ph-locations';
 import { useNavLock } from '@/src/hooks/use-nav-lock';
 import { useSubmitOnce } from '@/src/hooks/use-submit-once';
+import { useCopy } from '@/src/i18n/LanguageContext';
 import { normalizeUsername } from '@/src/utils/accountEmail';
 import { getAuthErrorMessage } from '@/src/utils/errors';
 import { REGISTER_STEPS, validateRegister, validateRegisterStep, type RegisterForm, type RegisterStep, type RegisterTextField } from '@/src/utils/registerValidation';
-import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Text, TextInput } from '@/src/components/ui/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthContext';
-import { useCopy } from '@/src/i18n/LanguageContext';
 
 const EMPTY_FORM: RegisterForm = { name: '', province: '', city: '', username: '', email: '', password: '', confirmPassword: '', acceptedTerms: false };
 
@@ -218,7 +218,6 @@ export default function RegisterScreen() {
             </>
           )}
 
-          {/* dismissTo returns to an open sign-in screen instead of stacking another one on top. */}
           <TouchableOpacity onPress={() => router.dismissTo('/(auth)/login')} disabled={isSubmitting} style={s.footerRow}>
             <Text style={s.footerText}>
               {copy.haveAccount} <Text style={s.footerLink}>{copy.signInInstead}</Text>

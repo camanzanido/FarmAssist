@@ -1,21 +1,20 @@
 import { useAuth } from '@/src/auth/AuthContext';
+import { LanguagePicker } from '@/src/components/ui/language-picker';
+import { Text } from '@/src/components/ui/text';
 import { brandGradientCss, Colors } from '@/src/constants/colors';
 import { BUTTON_HEIGHT, CONTENT_MAX_WIDTH } from '@/src/constants/layout';
+import type { Copy } from '@/src/i18n/dictionary';
+import { useCopy } from '@/src/i18n/LanguageContext';
 import { useOnboarding } from '@/src/onboarding/OnboardingContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, StatusBar, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { Text } from '@/src/components/ui/text';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LanguagePicker } from '@/src/components/ui/language-picker';
-import type { Copy } from '@/src/i18n/dictionary';
-import { useCopy } from '@/src/i18n/LanguageContext';
 
 type Slide = Copy['onboardingCopy']['slides'][number];
 
-// Filled glyphs read heavier than outlines, since Ionicons has no stroke weight; the welcome slide shows the logo.
 const SLIDE_ICONS: Record<Exclude<Slide['key'], 'welcome'>, keyof typeof Ionicons.glyphMap> = {
   compare: 'git-compare',
   offline: 'cloud-offline',
@@ -31,7 +30,6 @@ export default function OnboardingScreen() {
   const reduceMotion = useReducedMotion();
   const { complete } = useOnboarding();
   const { user } = useAuth();
-  // Opened from Profile: nothing to persist, just close back to where the user was.
   const { replay } = useLocalSearchParams<{ replay?: string }>();
   const isReplay = replay === '1';
 
@@ -57,7 +55,6 @@ export default function OnboardingScreen() {
     router.replace('/(tabs)');
   }
 
-  // Onboarding stays underneath, so closing help comes back to this page.
   function openHelp() {
     router.push('/help');
   }
@@ -85,7 +82,6 @@ export default function OnboardingScreen() {
             </View>
           )}
           {item.key === 'welcome' ? (
-            // The wordmark stands in for the title; the slide's accessibilityLabel still reads it aloud.
             <Image
               source={require('@/assets/images/FarmAssist.png')}
               style={s.wordmark}
@@ -96,7 +92,6 @@ export default function OnboardingScreen() {
             <Text style={s.title} accessibilityRole="header">{item.title}</Text>
           )}
           <Text style={s.body}>{item.body}</Text>
-          {/* Asked first, on the welcome page, so the rest of the intro is already in the chosen language; admins always get English. */}
           {item.key === 'welcome' && user?.user_type !== 'researcher' && (
             <View style={s.language}>
               <Text style={s.languageHint}>{languageCopy.chooseHint}</Text>
@@ -158,7 +153,6 @@ export default function OnboardingScreen() {
           </Text>
         </TouchableOpacity>
 
-        {/* Keeps the button row a fixed height so the primary button doesn't jump on the last page. */}
         <View style={s.secondaryRow}>
           {isLast && (
             <TouchableOpacity onPress={openHelp} style={s.secondaryBtn} accessibilityRole="link">
@@ -187,7 +181,7 @@ const s = StyleSheet.create({
 
   slide: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
   slideInner: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignItems: 'center' },
-  // Both sides are set: Android defaults a local image's height to its file size, which overrides aspectRatio.
+
   logo: { width: 150, height: 150, marginBottom: 20 },
   wordmark: { width: 313, maxWidth: '100%', height: 81 },
   art: { width: 150, height: 150, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },

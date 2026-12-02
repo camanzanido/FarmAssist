@@ -151,7 +151,6 @@ const StaticPlotLayer = React.memo(function StaticPlotLayer({
 
   return (
     <>
-      {/* Thin 40%-opacity vertical climatology stripes from ₱0 up to 1.2×max */}
       {stripes.map(st => (
         <Line
           key={`st-${st.pct}`}
@@ -165,7 +164,6 @@ const StaticPlotLayer = React.memo(function StaticPlotLayer({
         />
       ))}
 
-      {/* Horizontal gridlines + emphasized zero baseline */}
       {ticks.map(t => (
         <Line
           key={`h-${t}`}
@@ -178,11 +176,9 @@ const StaticPlotLayer = React.memo(function StaticPlotLayer({
         />
       ))}
 
-      {/* Subtle white halo behind lines so green & blue stay crisp over matching stripes */}
       <Path d={pathA} stroke={Colors.surface} strokeWidth={3.6} strokeOpacity={0.75} fill="none" strokeLinejoin="round" />
       <Path d={pathB} stroke={Colors.surface} strokeWidth={3.6} strokeOpacity={0.75} fill="none" strokeLinejoin="round" />
 
-      {/* 100-point profit curves */}
       <Path d={pathA} stroke={OPTION_COLORS[0]} strokeWidth={2.2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
       <Path d={pathB} stroke={OPTION_COLORS[1]} strokeWidth={2.2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
     </>

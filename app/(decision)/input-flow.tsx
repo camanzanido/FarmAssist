@@ -1,30 +1,30 @@
 import { useAuth } from '@/src/auth/AuthContext';
-import { TermHelpButton } from '@/src/components/help/term-help';
 import { ForecastDonut } from '@/src/components/decision/forecast-donut';
 import { PredefinedPicker } from '@/src/components/decision/predefined-picker';
-import { wizardHeader } from '@/src/components/decision/wizard-styles';
-import { GradientText } from '@/src/components/ui/gradient-text';
 import StepIndicator from '@/src/components/decision/steps-indicator';
+import { wizardHeader } from '@/src/components/decision/wizard-styles';
 import { useFeedback } from '@/src/components/feedback/FeedbackProvider';
+import { TermHelpButton } from '@/src/components/help/term-help';
+import { GradientText } from '@/src/components/ui/gradient-text';
+import { Text, TextInput } from '@/src/components/ui/text';
 import { DecisionType } from '@/src/constants';
 import { BrandGradient, brandGradientCss, CARD_PADDING, cardShadow, cardSurface, Colors, ForecastColors, inputSurface, inputTextStyle } from '@/src/constants/colors';
 import { BUTTON_HEIGHT, contentColumn } from '@/src/constants/layout';
+import { useNavLock } from '@/src/hooks/use-nav-lock';
 import { useSyncStatus } from '@/src/hooks/use-sync-status';
+import { useCopy } from '@/src/i18n/LanguageContext';
 import { isForecastComputable } from '@/src/rcda/decisionTree';
 import { formatNumberDisplay, normalizeNumberInput } from '@/src/utils/numberInput';
-import { PredefinedOption, climateRowToFormValues } from '@/src/utils/predefinedOptions';
-import { useNavLock } from '@/src/hooks/use-nav-lock';
+import { climateRowToFormValues, PredefinedOption } from '@/src/utils/predefinedOptions';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Text, TextInput } from '@/src/components/ui/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useCopy } from '@/src/i18n/LanguageContext';
 
 type OptionEntry = { yield: string[]; cost: string[]; addCost: string[]; price: string };
-// What an option looked like before saved values were loaded, so Remove can put it back.
+
 type LoadedSaved = { id: string; before: { name: string; data: OptionEntry } };
 
 function emptyFive(): string[] {
@@ -274,7 +274,6 @@ export default function DecisionInputFlow() {
               <StepIndicator current={current} total={total} context={decisionLabel} />
             </View>
 
-            {/* Scrolls so the second option stays reachable above the keyboard and the inline Continue button. */}
             <ScrollView style={s.fill} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <View style={s.titleBlock}>
               <Text style={s.title}>{namingCopy.titleFor(decisionLabel)}</Text>
@@ -491,7 +490,6 @@ export default function DecisionInputFlow() {
             </View>
             </ScrollView>
 
-            {/* In the layout flow, not floating, so the card always ends above the button. */}
             <View style={s.footerInline}>
               {isOver100 && <Text style={s.footerError}>{climateCopy.errorOver100}</Text>}
               {hasNoAverage && <Text style={s.footerError}>{climateCopy.errorNoAverage}</Text>}
@@ -535,7 +533,6 @@ export default function DecisionInputFlow() {
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
-            {/* Price Block - Full Width Input */}
             <View style={s.priceBlock}>
               <Ionicons name="pricetag-outline" size={20} color={Colors.ink} />
               <View style={{ flex: 1 }}>

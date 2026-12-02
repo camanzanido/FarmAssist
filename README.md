@@ -32,15 +32,3 @@ Accounts
 
 ## Technology Stack
 React Native (Expo, TypeScript), SQLite, PowerSync, and Supabase (Postgres, Auth, Edge Functions)
-
-## Development and Releases
-- Day-to-day work: `npm run android` once to install the **FarmAssist Dev** debug app (package `com.farmassist.app.debug`, installs beside the release APK), then `npm start` for live reload.
-- Checks: `npx tsc --noEmit`, `npm run lint`, `npx jest`. CI runs all three on every push.
-- Branches: build features on `feat/*` and fixes on `fix/*`, and merge to `main` once CI passes.
-- Testers: tag `vX.Y.Z-rcN` to publish a prerelease APK on GitHub Releases.
-- Everyone: tag `vX.Y.Z` for the final release; fixes to a released version get the next patch tag (`vX.Y.Z+1`).
-- Backend changes must stay backward compatible: add tables and columns, but never rename or drop anything an installed APK still reads until every user has updated.
-- Database changes live in `supabase/migrations`; run each new file in the Supabase SQL editor, in order.
-- Researcher accounts are created in the app (Users → Add user) through the `create-user` Edge Function. To bootstrap the first researcher (or recover if none is active), register in the app, then run `update public.users set user_type = 'researcher', status = 'active' where username = '<username>';` in the Supabase SQL editor. Setting `status = 'active'` there also lifts the sign-in ban on a disabled or deleted account.
-- Edge Functions live in `supabase/functions`: `sign-in`, `register`, `create-user`, `reset-password`, `change-username`. After `npx supabase login`, deploy a changed one with `npx supabase functions deploy <name> --project-ref <project-ref>`. `sign-in` and `register` run before anyone is signed in, so deploy those two with `--no-verify-jwt` added.
-- The PowerSync sync streams are mirrored in `powersync/sync-config.yaml`; edit the live config in the PowerSync dashboard to match.

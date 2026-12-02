@@ -475,7 +475,6 @@ const s = StyleSheet.create({
   },
 });
 
-/** Hero-top styles shared by screens that render into `heroTop`. */
 export const heroTopStyles = StyleSheet.create({
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: Colors.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, ...cardShadow },
