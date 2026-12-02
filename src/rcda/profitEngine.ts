@@ -1,6 +1,6 @@
+import { transpose2DList } from '../utils/formatters';
 import { cltlgy } from './constants';
 import { getcltlgyRevised } from './financials';
-import { transpose2DList } from '../utils/formatters';
 
 export const calculateClimatologyStripes = (
   hundredPointsInterpolation: any[],
@@ -18,7 +18,7 @@ export const calculateClimatologyStripes = (
   const maxValB = Math.max(...rawData.map(row => row[1]));
   const overallMax = Math.max(maxValA, maxValB) * 1.2;
 
-  // j=1 to length to match your Dart logic
+  // j=1 to length to match
   for (let j = 1; j < cltlgy.length; j++) {
     const curArray: (number | null)[] = [];
     const curArrayRevised: (number | null)[] = [];

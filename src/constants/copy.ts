@@ -1,8 +1,6 @@
 
 import { OTP_LENGTH } from '../auth/otp';
 
-// Every user-facing string lives here; src/i18n/fil.ts must mirror this file's shape.
-// Farmers and extension workers share the 'farmer' role; researchers are the admins. Only the wording differs from the stored value.
 export const labelCopy = {
   roleLabel: { farmer: 'Field user (farmer or extension worker)', researcher: 'Admin (researcher)' },
   roleShort: { farmer: 'Field user', researcher: 'Admin' },
@@ -189,7 +187,6 @@ export const resultCopy = {
   earningsNormal: 'Normal year (no forecast)',
   earningsSameAsNormal: 'Your forecast is a normal year',
   keepInMindHeading: (allWins: boolean) => (allWins ? 'Year by year' : 'Keep in mind'),
-  // Each argument lists year names such as ['dry', 'average']; empty lists are left out.
   keepInMindBody: (wins: string[], losses: string[], ties: string[], winner: string, loser: string) =>
     [
       wins.length > 0 && `${winner} earns more in ${joinList(wins)} years.`,
@@ -201,8 +198,8 @@ export const resultCopy = {
   bothNegativeDetail: (a: string, b: string) =>
     `Neither ${a} nor ${b} is expected to make a profit across this year's likely climate.`,
   seeDetails: 'See details',
-  fullBreakdown: 'See full breakdown',
-  hideBreakdown: 'Hide full breakdown',
+  fullBreakdown: 'See Decision Tree',
+  hideBreakdown: 'Hide Decision Tree',
   recommendedTag: 'Recommended',
   normalYearHeading: 'Compared with a normal year',
   normalYearYourForecast: 'Your forecast',
@@ -222,6 +219,21 @@ export const resultCopy = {
   saveErrorBanner: 'This decision could not be saved locally.',
   retry: 'Retry',
   retrying: 'Retrying…',
+  profitChartTitle: 'Profit by Decile Graph',
+  profitChartDesc: (opt2: string, opt1: string) =>
+    `Each dot is ${opt2}'s profit minus ${opt1}'s in one kind of climate state. Above ₱0, ${opt2} earns more. Below ₱0, ${opt1} earns more.`,
+  profitChartXAxis: 'Climatology 1% (driest) to 100% (wettest)',
+  profitChartYAxis: (opt2: string, opt1: string) => `Profit difference, ${opt2} − ${opt1} (₱ per hectare)`,
+  profitChartBetter: (name: string) => `${name} earns more`,
+  profitChartPoint: (pct: number) => `climatology ${pct}%`,
+  profitChartA11yHint: 'Tap a point to see its exact value',
+  showGraphs: 'See graphs',
+  hideGraphs: 'Hide graphs',
+  interpolationTitle: 'Profit at every rainfall rank',
+  interpolationDesc: "Each line shows one option's profit from the driest season (left) to the wettest (right). The colored stripes mark the same rainfall ranges, from dry to wet.",
+  interpolationYAxis: 'Profit (₱ per hectare)',
+  interpolationA11yLabel: (caption: string, a: string, b: string) =>
+  `${caption}. Profit of ${a} and ${b} at each rainfall rank.`,
 };
 
 export const treeCopy = {
