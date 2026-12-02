@@ -234,6 +234,11 @@ export const resultCopy = {
   interpolationYAxis: 'Profit (₱ per hectare)',
   interpolationA11yLabel: (caption: string, a: string, b: string) =>
   `${caption}. Profit of ${a} and ${b} at each rainfall rank.`,
+  climateBarTitle: 'Climate forecast distribution',
+  climateBarDesc:
+    'Maps the driest, average, and wettest climate forecast probabilities onto a 100% scale, with each notch marking the center of its range.',
+  climateBarCenter: 'Range center',
+  climateBarA11yHint: 'Tap a color section to see its percentage and range',
 };
 
 export const treeCopy = {
