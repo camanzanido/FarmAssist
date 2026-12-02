@@ -1,11 +1,11 @@
-import { cltlgy } from './constants';
+import { climatology, cltlgy } from './constants';
 import { buildDecisionTree, DecisionTree, OutcomeKey, RcdaComputation } from './decisionTree';
 import { getcltlgyRevised, getDifference } from './financials';
 import { remapToForecast } from './interpolations';
 
+
 export const CLIMATE_LABELS = ['V. Dry', 'Dry', 'Average', 'Wet', 'V. Wet'] as const;
 
-// Walk indices (0-based) sampled to represent the 5 scenarios across the 100 percentiles.
 const SAMPLE_INDICES = [9, 29, 49, 69, 89];
 
 export interface OutcomeFavor {
@@ -28,6 +28,7 @@ export interface DecileDiffPoint {
 export interface RcdaCharts {
   profitByDecile: DecileDiffPoint[];
   interpolation: InterpolationChartData;
+  climatologyBar: ClimateBarChartData;
 }
 
 
@@ -41,16 +42,56 @@ export interface InterpolationChartData {
   normal: InterpolationSeries;
 }
 
+export interface ClimatologyBarData {
+  normal: number[];
+  forecast: number[];
+}
 
-/** Everything the result view displays, derived from one RCDA computation. */
+export interface ClimateBarDistribution {
+  terciles: [number, number, number];
+  segments: number[];
+}
+
+export interface ClimateBarChartData {
+  forecast: ClimateBarDistribution;
+  normal: ClimateBarDistribution;
+}
+
+function buildBarDistribution(terciles: [number, number, number]): ClimateBarDistribution {
+  const segments = terciles.flatMap((value) => {
+    const safe = Math.max(0, value);
+    if (safe === 0) return [0, 0, 0];
+    const center = Math.min(2, safe);
+    const flank = (safe - center) / 2;
+    return [flank, center, flank];
+  });
+
+  return { terciles, segments };
+}
+
+function buildClimateBar(climate: number[]): ClimateBarChartData {
+  const forecastTerciles: [number, number, number] =
+    climate.length === 3 ? [climate[0], climate[1], climate[2]] : [0, 0, 0];
+  const normalTerciles: [number, number, number] = [
+    climatology.Driest,
+    climatology.Mid,
+    climatology.Wetest,
+  ];
+
+  return {
+    forecast: buildBarDistribution(forecastTerciles),
+    normal: buildBarDistribution(normalTerciles),
+  };
+}
+
 export interface RcdaSummary {
   optionNames: string[];
   recommendedOption: 0 | 1;
-  bothNegative: boolean;      // Excel L35/L36 both "neg": no option is recommended and there is no gain
-  scores: number[];           // rounded RCDA score per option
-  profitIncrease: number;     // exact score gap rounded once (Excel L36), 0 when bothNegative; saved as profit_increase
-  breakdown: number[][];      // [option][scenario] rounded net return at the sampled percentiles
-  outcomeFavors: OutcomeFavor[]; // decision-tree thirds the forecast gives a chance, in dry/average/wet order
+  bothNegative: boolean;
+  scores: number[];
+  profitIncrease: number;
+  breakdown: number[][];
+  outcomeFavors: OutcomeFavor[];
   tree: DecisionTree;
   charts: RcdaCharts;
 }
@@ -108,8 +149,9 @@ export function summarizeRcda(
     outcomeFavors,
     tree,
     charts: {
-      profitByDecile: buildProfitByDecile(computation.profit, climate),
+      climatologyBar: buildClimateBar(climate),
       interpolation: buildInterpolation(computation.profitWalk, climate),
+      profitByDecile: buildProfitByDecile(computation.profit, climate),
     },
   };
 }

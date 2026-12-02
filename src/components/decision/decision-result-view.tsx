@@ -13,11 +13,11 @@ import Animated, {
   Easing, FadeIn, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ClimateBarChart } from './climate-bar-chart';
 import { DecisionTree, formatPeso } from './decision-tree';
 import { ForecastDonut } from './forecast-donut';
 import { InterpolationChart } from './interpolation-chart';
 import { ProfitByDecileChart } from './profit-by-decile-chart';
-
 
 interface Props {
   summary: RcdaSummary;
@@ -255,6 +255,31 @@ export function DecisionResultView({ summary, baseline, decisionType, heroTop, b
   const [showGraphs, setShowGraphs] = useState(false);
   const hasInterpolation = charts.interpolation.forecast.points.length > 0;
   const hasProfitByDecile = charts.profitByDecile.length > 0;
+
+  const hasClimateBar = charts.climatologyBar.forecast.terciles
+
+  const chartNodes = [
+    hasClimateBar && (
+      <ClimateBarChart key="climate" data={charts.climatologyBar} showNormal={showNormal} />
+    ),
+    hasInterpolation && (
+      <InterpolationChart
+        key="interpolation"
+        data={charts.interpolation}
+        optionNames={optionNames}
+        showNormal={showNormal}
+      />
+    ),
+    hasProfitByDecile && (
+      <ProfitByDecileChart
+        key="decile"
+        points={charts.profitByDecile}
+        optionNames={optionNames}
+        recommendedOption={bothNegative ? null : recommendedOption}
+        showNormal={showNormal}
+      />
+    ),
+  ].filter((n): n is React.ReactElement => n !== false);
   return (
     <ScrollView ref={scrollRef} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={[s.hero, { minHeight: heroHeight }]}>
@@ -326,30 +351,23 @@ export function DecisionResultView({ summary, baseline, decisionType, heroTop, b
         </View>
 
         {baseline && <NormalYearSection baseline={baseline} optionNames={optionNames} bothNegative={bothNegative} />}
+        {chartNodes.length > 0 && (
         <Disclosure
           icon="bar-chart-outline"
           label={showGraphs ? copy.hideGraphs : copy.showGraphs}
           open={showGraphs}
           onToggle={() => setShowGraphs(v => !v)}
         >
-          {/* striped graph goes here */}
-          {charts.interpolation && (
-            <InterpolationChart
-              data={charts.interpolation}
-              optionNames={optionNames}
-              showNormal={showNormal}
-            />
-          )}
-          {charts.profitByDecile.length > 0 && (
-            <ProfitByDecileChart
-              points={charts.profitByDecile}
-              optionNames={optionNames}
-              recommendedOption={bothNegative ? null : recommendedOption}
-              showNormal={showNormal}
-            />
-          )}
+          <View style={s.chartsStack}>
+            {chartNodes.map((node, i) => (
+              <React.Fragment key={node.key}>
+                {i > 0 && <View style={s.chartDivider} />}
+                {node}
+              </React.Fragment>
+            ))}
+          </View>
         </Disclosure>
-
+      )}
         <Disclosure
           icon="git-branch-outline"
           label={showDetail ? copy.hideBreakdown : copy.fullBreakdown}
@@ -449,6 +467,12 @@ const s = StyleSheet.create({
   disclosureText: { flex: 1, fontSize: 15, fontWeight: '700', color: Colors.ink },
 
   detailStack: { gap: 24, paddingBottom: 8 },
+
+  chartsStack: { gap: 16 },
+  chartDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: Colors.divider,
+  },
 });
 
 /** Hero-top styles shared by screens that render into `heroTop`. */

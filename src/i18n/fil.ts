@@ -235,6 +235,11 @@ export const fil: Copy = {
     interpolationYAxis: 'Kita (₱ kada ektarya)',
     interpolationA11yLabel: (caption: string, a: string, b: string) =>
     `${caption}. Kita ng ${a} at ${b} sa bawat ranggo ng ulan.`,
+    climateBarTitle: 'Distribusyon ng forecast sa klima',
+    climateBarDesc:
+      'Inilalagay sa 100% na iskala ang mga probabilidad ng forecast para sa pinakatuyo, katamtaman, at pinakamabasang klima, kung saan ang bawat marka ay nagpapakita ng gitna ng saklaw nito.',
+    climateBarCenter: 'Gitna ng saklaw',
+    climateBarA11yHint: 'I-tap ang isang kulay na bahagi para makita ang porsyento at saklaw nito',
   },
 
   treeCopy: {
