@@ -11,7 +11,6 @@ export interface ConfirmOptions {
   cancelText?: string;
   tone?: DialogTone;
   icon?: IconName;
-  /** Whether tapping the backdrop cancels. The Android back button always cancels. Default true. */
   dismissible?: boolean;
 }
 

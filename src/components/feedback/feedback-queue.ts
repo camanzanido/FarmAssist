@@ -26,11 +26,7 @@ export interface DialogEntry {
   request: DialogRequest;
 }
 
-/**
- * Shows one dialog at a time. Two React Native <Modal>s open at once is
- * unreliable on iOS (the second often never appears), so later requests wait
- * their turn — e.g. an error raised from inside a confirm handler.
- */
+
 export class DialogQueue extends Store {
   private entries: { entry: DialogEntry; resolve: (value: boolean) => void }[] = [];
   private nextId = 1;
@@ -45,7 +41,6 @@ export class DialogQueue extends Store {
 
   getCurrent = (): DialogEntry | null => this.head;
 
-  /** Settles the visible dialog and advances to the next one. Ignores stale ids (double taps). */
   resolve(id: number, value: boolean) {
     const first = this.entries[0];
     if (!first || first.entry.id !== id) return;

@@ -1,7 +1,7 @@
 // db/decisions.ts
 import { Transaction } from '@powersync/react-native';
-import { db } from '../powersync/powersync';
 import type { OptionClimateFields } from '../climateFields';
+import { db } from '../powersync/powersync';
 import { generateId } from './utils';
 
 export interface Decision {
@@ -61,16 +61,12 @@ const DECISION_OPTION_COLUMNS = [
 const decisionCols = DECISION_COLUMNS.join(', ');
 const decisionOptionCols = DECISION_OPTION_COLUMNS.join(', ');
 
-// Reads must span both tables — a user's history mixes synced decisions with
-// ones still staged (e.g. created before their location had downloaded).
-// The retired harvest type is skipped in case an old row is still on the phone.
 const ALL_DECISIONS = `
   SELECT ${decisionCols} FROM ${DECISIONS} WHERE decision_type <> 'harvest'
   UNION ALL
   SELECT ${decisionCols} FROM ${LOCAL_DECISIONS} WHERE decision_type <> 'harvest'
 `;
 
-/** A row is unsyncable while either uuid foreign key is still a placeholder. */
 export function needsStaging(decision: { user_id: string; location_id: string }): boolean {
   return !decision.user_id || !decision.location_id;
 }
@@ -153,15 +149,6 @@ export async function getDecision(decisionId: string): Promise<DecisionWithOptio
   return { ...decision, options };
 }
 
-/**
- * A user's decisions, including any still-unclaimed ones created on this device
- * before sign-in.
- *
- * The `user_id = ''` arm matters: a decision made while signed out keeps its
- * placeholder id until the claim runs, and the claim can legitimately be
- * deferred (no location yet). Without this the decision would vanish from its
- * own author's history the moment they signed in.
- */
 export async function getDecisionsByUser(
   userId: string,
   decisionType?: string
@@ -191,13 +178,6 @@ export async function getAllDecisions(): Promise<Decision[]> {
   return db.getAll<Decision>(`SELECT * FROM (${ALL_DECISIONS}) ORDER BY datetime DESC`);
 }
 
-/**
- * Ids of decisions still sitting in local staging.
- *
- * These never enter PowerSync's upload queue, so a caller checking only
- * getCrudBatch() would wrongly conclude they have already been sent. They are
- * the opposite: not yet syncable at all.
- */
 export async function getStagedDecisionIds(): Promise<string[]> {
   const rows = await db.getAll<{ id: string }>(`SELECT id FROM ${LOCAL_DECISIONS}`);
   return rows.map((r) => r.id);
@@ -210,16 +190,6 @@ export async function countAnonymousStagedDecisions(): Promise<number> {
   return row?.n ?? 0;
 }
 
-/**
- * Move staged decisions into the synced tables under a real identity.
- *
- * Copy-then-delete, not UPDATE: the row has to arrive in `decisions` as a fresh
- * INSERT so PowerSync queues a PUT already carrying valid uuids. Updating a row
- * that was inserted with placeholders cannot work — the queued PUT's payload is
- * frozen at insert time, so an UPDATE only adds a second, separate PATCH.
- *
- * Returns the number of decisions claimed.
- */
 export type ClaimScope = 'own' | 'own-and-anonymous';
 
 export async function claimLocalDecisions(
@@ -273,18 +243,6 @@ export async function claimLocalDecisions(
   return staged.length;
 }
 
-/**
- * One-time repair for decisions written to the synced tables before staging
- * existed. Their placeholder uuids were already rejected (22P02) and the
- * transaction discarded, so they exist locally but will never reach Supabase.
- * Moving them into staging lets the normal claim path pick them up.
- *
- * Deleting them from `decisions` queues DELETE ops for rows Supabase never
- * received; `.delete().eq('id', ...)` matches nothing and returns no error, so
- * that is harmless.
- *
- * Returns the number of decisions moved into staging.
- */
 export async function repairUnsyncableDecisions(): Promise<number> {
   const broken = await db.getAll<Decision>(
     `SELECT ${decisionCols} FROM ${DECISIONS}

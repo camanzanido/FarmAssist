@@ -10,11 +10,8 @@ import type { AlertOptions, ConfirmOptions, ToastOptions } from './types';
 type NotifyFn = (title: string, message?: string, options?: Pick<ToastOptions, 'durationMs'>) => number;
 
 export interface FeedbackApi {
-  /** Resolves true on confirm; false on cancel, backdrop tap, or the Android back button. */
   confirm: (options: ConfirmOptions) => Promise<boolean>;
-  /** A single-button dialog for messages the user must acknowledge. Prefer notify for most feedback. */
   alert: (options: AlertOptions) => Promise<void>;
-  /** Non-blocking toasts that dismiss themselves. */
   notify: {
     success: NotifyFn;
     error: NotifyFn;
@@ -25,11 +22,6 @@ export interface FeedbackApi {
 
 const FeedbackContext = createContext<FeedbackApi | null>(null);
 
-/**
- * Replaces Alert.alert with themed dialogs and toasts. Must sit inside
- * AuthProvider (the theme follows the signed-in role) and above anything that
- * calls useFeedback.
- */
 export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const [dialogs] = useState(() => new DialogQueue());
   const [toasts] = useState(() => new ToastStore());
