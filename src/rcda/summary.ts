@@ -1,6 +1,7 @@
 import { cltlgy } from './constants';
 import { buildDecisionTree, DecisionTree, OutcomeKey, RcdaComputation } from './decisionTree';
 import { getcltlgyRevised, getDifference } from './financials';
+import { remapToForecast } from './interpolations';
 
 export const CLIMATE_LABELS = ['V. Dry', 'Dry', 'Average', 'Wet', 'V. Wet'] as const;
 
@@ -26,6 +27,18 @@ export interface DecileDiffPoint {
 
 export interface RcdaCharts {
   profitByDecile: DecileDiffPoint[];
+  interpolation: InterpolationChartData;
+}
+
+
+export interface InterpolationSeries {
+  points: [number, number][];
+  thresholds: number[];
+}
+
+export interface InterpolationChartData {
+  forecast: InterpolationSeries;
+  normal: InterpolationSeries;
 }
 
 
@@ -51,6 +64,15 @@ function buildProfitByDecile(profit: number[][], climate: number[]): DecileDiffP
     forecastX: revised[i],
     difference,
   }));
+}
+
+function buildInterpolation(profitWalk: number[][], climate: number[]): InterpolationChartData {
+  const revised = getcltlgyRevised(climate);
+  const normal = profitWalk as [number, number][];
+  return {
+    normal: { points: normal, thresholds: [...cltlgy] },
+    forecast: { points: remapToForecast(normal, revised), thresholds: revised },
+  };
 }
 
 export function summarizeRcda(
@@ -85,6 +107,9 @@ export function summarizeRcda(
     breakdown,
     outcomeFavors,
     tree,
-    charts: { profitByDecile: buildProfitByDecile(computation.profit, climate) },
+    charts: {
+      profitByDecile: buildProfitByDecile(computation.profit, climate),
+      interpolation: buildInterpolation(computation.profitWalk, climate),
+    },
   };
 }

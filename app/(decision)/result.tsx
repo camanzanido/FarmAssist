@@ -45,6 +45,9 @@ function computeResult(params: RcdaInputs): { summary: RcdaSummary; baseline: No
     console.log('[RCDA] profitWalk point count:', profitWalk.length);
     console.log('[RCDA] LT averages [option0, option1]:', averages[0], averages[1]);
     console.log('[RCDA] recommendedOption:', recommendedOption, averages[0] <= 0 && averages[1] <= 0 ? '(both neg, no recommendation)' : '');
+
+    console.log('[RCDA] profitWalk length:', profitWalk.length);
+console.log('[RCDA] rank 67:', profitWalk[66], 'rank 95:', profitWalk[94]);
   }
 
   return {

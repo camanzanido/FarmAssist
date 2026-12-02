@@ -1,6 +1,24 @@
 import { cltlgy } from './constants';
 import { getcltlgyRevised, getIncome, getProfit } from './financials';
 
+export function remapToForecast(normal: [number, number][], revised: number[]): [number, number][] {
+  const at = (rank: number): [number, number] => {
+    const r = Math.min(Math.max(rank, 1), 100);
+    const lo = Math.floor(r);
+    const hi = Math.min(lo + 1, 100);
+    const f = r - lo;
+    return [0, 1].map(k => normal[lo - 1][k] + f * (normal[hi - 1][k] - normal[lo - 1][k])) as [number, number];
+  };
+  return Array.from({ length: 100 }, (_, i) => {
+    const x = i + 1;
+    let k = 0;
+    while (k < revised.length - 2 && x > revised[k + 1]) k++;
+    const span = revised[k + 1] - revised[k];
+    const t = span === 0 ? 0 : (x - revised[k]) / span;
+    return at(cltlgy[k] + t * (cltlgy[k + 1] - cltlgy[k]));
+  });
+}
+
 export interface InterpolationPoint {
   climatology: number;
   profitSlopeA: number;

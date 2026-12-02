@@ -15,7 +15,9 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DecisionTree, formatPeso } from './decision-tree';
 import { ForecastDonut } from './forecast-donut';
+import { InterpolationChart } from './interpolation-chart';
 import { ProfitByDecileChart } from './profit-by-decile-chart';
+
 
 interface Props {
   summary: RcdaSummary;
@@ -251,7 +253,8 @@ export function DecisionResultView({ summary, baseline, decisionType, heroTop, b
   const photo = decisionType ? DECISION_IMAGES[decisionType as DecisionType] : undefined;
 
   const [showGraphs, setShowGraphs] = useState(false);
-
+  const hasInterpolation = charts.interpolation.forecast.points.length > 0;
+  const hasProfitByDecile = charts.profitByDecile.length > 0;
   return (
     <ScrollView ref={scrollRef} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={[s.hero, { minHeight: heroHeight }]}>
@@ -330,6 +333,13 @@ export function DecisionResultView({ summary, baseline, decisionType, heroTop, b
           onToggle={() => setShowGraphs(v => !v)}
         >
           {/* striped graph goes here */}
+          {charts.interpolation && (
+            <InterpolationChart
+              data={charts.interpolation}
+              optionNames={optionNames}
+              showNormal={showNormal}
+            />
+          )}
           {charts.profitByDecile.length > 0 && (
             <ProfitByDecileChart
               points={charts.profitByDecile}

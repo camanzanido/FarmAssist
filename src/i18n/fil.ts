@@ -230,6 +230,11 @@ export const fil: Copy = {
     profitChartA11yHint: 'Pindutin ang tuldok para makita ang eksaktong halaga',
     showGraphs: 'Tingnan ang mga graph',
     hideGraphs: 'Itago ang mga graph',
+    interpolationTitle: 'Kita sa bawat ranggo ng ulan',
+    interpolationDesc: 'Ang bawat linya ay kita ng isang pagpipilian, mula sa pinakatuyong panahon (kaliwa) hanggang sa pinakamaulan (kanan). Ang mga kulay ay nagpapakita ng parehong saklaw ng ulan, mula tuyo hanggang basa.',
+    interpolationYAxis: 'Kita (₱ kada ektarya)',
+    interpolationA11yLabel: (caption: string, a: string, b: string) =>
+    `${caption}. Kita ng ${a} at ${b} sa bawat ranggo ng ulan.`,
   },
 
   treeCopy: {

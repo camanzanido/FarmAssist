@@ -229,6 +229,11 @@ export const resultCopy = {
   profitChartA11yHint: 'Tap a point to see its exact value',
   showGraphs: 'See graphs',
   hideGraphs: 'Hide graphs',
+  interpolationTitle: 'Profit at every rainfall rank',
+  interpolationDesc: "Each line shows one option's profit from the driest season (left) to the wettest (right). The colored stripes mark the same rainfall ranges, from dry to wet.",
+  interpolationYAxis: 'Profit (₱ per hectare)',
+  interpolationA11yLabel: (caption: string, a: string, b: string) =>
+  `${caption}. Profit of ${a} and ${b} at each rainfall rank.`,
 };
 
 export const treeCopy = {
